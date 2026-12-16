@@ -1,0 +1,15 @@
+{
+  "_comment": "Metadata-driven ingestion: the ingestion script loops over this list. Add a source here = no code change.",
+  "project": "bank-analytics",
+  "s3_bucket": "bank-analytics-priyanka",
+  "sources": [
+    {"name": "district", "type": "postgres", "table": "core_banking.district", "load": "full"},
+    {"name": "client",   "type": "postgres", "table": "core_banking.client",   "load": "full", "pii": ["birth_number"]},
+    {"name": "account",  "type": "postgres", "table": "core_banking.account",  "load": "full"},
+    {"name": "disp",     "type": "postgres", "table": "core_banking.disp",     "load": "full"},
+    {"name": "loan",     "type": "postgres", "table": "core_banking.loan",     "load": "full"},
+    {"name": "card",     "type": "file", "path": "data/sample/card.csv",        "sep": ";", "load": "full"},
+    {"name": "order",    "type": "file", "path": "data/sample/order.csv",       "sep": ";", "load": "full"},
+    {"name": "trans",    "type": "file", "path": "data/sample/trans_batch.csv", "sep": ";", "load": "incremental", "watermark_column": "date"}
+  ]
+}

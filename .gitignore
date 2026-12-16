@@ -1,0 +1,9 @@
+# Data stays local (too big / not for GitHub)
+data/
+archive/
+*.zip
+# Secrets and Python
+.env
+__pycache__/
+*.pyc
+.venv/
