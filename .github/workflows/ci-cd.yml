@@ -1,0 +1,57 @@
+# CI/CD for the Glue jobs
+# CI: on every push / pull request -> run the tests (silver job on a small test dataset)
+# CD: only on the master branch and only if the tests pass -> upload the Glue scripts to S3,
+#     so the Glue jobs run the new version. GitHub logs in to AWS with OIDC (no access keys stored).
+name: CI-CD
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+env:
+  AWS_REGION: eu-west-2
+  SCRIPTS_S3: s3://aws-glue-assets-743737183475-eu-west-2/scripts/
+  DEPLOY_ROLE: arn:aws:iam::743737183475:role/GitHubActionsGlueDeploy
+
+jobs:
+  test:
+    name: CI - test Glue jobs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-java@v4          # Spark needs Java
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install dependencies (same Spark version as Glue 5.0)
+        run: pip install pyspark==3.5.4 pytest
+      - name: Check Python syntax
+        run: python -m py_compile glue_jobs/*.py scripts/*.py
+      - name: Run tests
+        run: pytest -v
+
+  deploy:
+    name: CD - deploy Glue scripts to S3
+    needs: test
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write      # needed for OIDC login to AWS
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.DEPLOY_ROLE }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Upload Glue scripts
+        run: |
+          for f in glue_jobs/*.py; do
+            aws s3 cp "$f" "${SCRIPTS_S3}$(basename "$f")"
+          done
+      - name: Show deployed scripts
+        run: aws s3 ls "$SCRIPTS_S3"
