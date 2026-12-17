@@ -26,6 +26,21 @@ Real-time pipeline: producer -> Kinesis -> Lambda -> S3 / Redshift + SNS alerts.
 5. Put your bucket name in `config\sources.json`, run `aws configure`, then `python scripts\03_ingest_to_s3.py`
    (test without AWS: add `--local`; incremental demo: first `--max-date 971231`, then run again without it)
 
+## AWS resources (shared account: every name starts with "priyanka", tags Owner=priyanka, Project=bank-analytics)
+| Type | Name |
+|---|---|
+| S3 bucket | bank-analytics-priyanka (bronze/, silver/, gold/, quarantine/, audit/, control/, glue-scripts/, athena-results/) |
+| IAM role (Glue) | priyanka-glue-role |
+| IAM role (GitHub Actions CD, OIDC) | priyanka-github-glue-deploy |
+| Glue job (silver) | priyanka-silver-clean |
+| Glue database / crawler | priyanka_bank_silver / priyanka-silver-crawler |
+
 ## Future improvements (for the slides)
 - Infrastructure as Code with Terraform or CloudFormation to recreate the whole platform automatically.
-- Bonus at the end of the project (if time on Day 4): small Terraform file for the S3 bucket and Kinesis stream.
+- EKS instead of ECS, PostgreSQL on RDS/EC2, Redshift/EMR at larger scale.
+- Salted hash or KMS tokenisation for PII instead of a plain SHA-256 hash.
+
+## Day 4 to-do (end of project)
+- [ ] Local Glue development like the trainer: official AWS Glue Docker image + VS Code (ask trainer for image/tag and setup)
+- [ ] Bonus: small Terraform file for the S3 bucket and Kinesis stream
+- [ ] "Future improvements" slide (list above)

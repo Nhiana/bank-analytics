@@ -11,8 +11,8 @@ on:
 
 env:
   AWS_REGION: eu-west-2
-  SCRIPTS_S3: s3://aws-glue-assets-743737183475-eu-west-2/scripts/
-  DEPLOY_ROLE: arn:aws:iam::743737183475:role/GitHubActionsGlueDeploy
+  SCRIPTS_S3: s3://bank-analytics-priyanka/glue-scripts/   # own bucket, not the shared Glue assets folder
+  DEPLOY_ROLE: arn:aws:iam::743737183475:role/priyanka-github-glue-deploy
 
 jobs:
   test:
