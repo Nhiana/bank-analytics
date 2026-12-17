@@ -34,9 +34,27 @@ jobs:
       - name: Run tests
         run: pytest -v
 
+  terraform:
+    name: CI - check Terraform
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.17.3"
+      - name: Format check (terraform fmt)
+        run: terraform fmt -check -recursive -diff
+      - name: Init without backend (no AWS access needed)
+        run: terraform init -backend=false
+      - name: Validate
+        run: terraform validate
+
   deploy:
     name: CD - deploy Glue scripts to S3
-    needs: test
+    needs: [test, terraform]
     if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:

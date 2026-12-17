@@ -11,3 +11,10 @@ __pycache__/
 # notebook backups
 notebooks/.backup*
 .pytest_cache/
+
+# Terraform
+terraform/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
