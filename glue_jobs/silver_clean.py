@@ -71,7 +71,8 @@ def txt(c: str):
 
 def yymmdd(c: str):
     """Berka date 930101 (or '931107 00:00:00') -> 1993-01-01."""
-    return F.to_date(F.concat(F.lit("19"), F.substring(F.trim(F.col(c)), 1, 6)), "yyyyMMdd")
+    # try_to_timestamp: an impossible date (e.g. month 13) becomes null instead of crashing the job
+    return F.to_date(F.try_to_timestamp(F.concat(F.lit("19"), F.substring(F.trim(F.col(c)), 1, 6)), F.lit("yyyyMMdd")))
 
 
 def translate(c: str, mapping: dict, default: str = "Not specified"):
@@ -159,10 +160,10 @@ month_raw = F.substring(F.col("bn"), 3, 2).cast("int")
 client = (raw.select(txt("client_id").cast("int").alias("client_id"), txt("birth_number").alias("bn"),
                      txt("district_id").cast("int").alias("district_id"))
           .withColumn("gender", F.when(month_raw > 50, "F").otherwise("M"))
-          .withColumn("birth_date", F.to_date(F.concat(
+          .withColumn("birth_date", F.to_date(F.try_to_timestamp(F.concat(
               F.lit("19"), F.substring("bn", 1, 2),
               F.lpad(F.when(month_raw > 50, month_raw - 50).otherwise(month_raw).cast("string"), 2, "0"),
-              F.substring("bn", 5, 2)), "yyyyMMdd"))
+              F.substring("bn", 5, 2)), F.lit("yyyyMMdd"))))
           # dataset ends on 31 Dec 1998, so age is calculated on 1 Jan 1999
           .withColumn("age", F.floor(F.months_between(F.lit("1999-01-01").cast("date"), F.col("birth_date")) / 12).cast("int"))
           .withColumn("age_band", F.when(F.col("age") < 18, "Under 18").when(F.col("age") < 30, "18-29")
@@ -203,16 +204,15 @@ write_silver("disp", disp)
 # ------------------------------------------------------------------ 5. loan
 raw = read_bronze("loan")
 loan = (raw.select(txt("loan_id").cast("int").alias("loan_id"), txt("account_id").cast("int").alias("account_id"),
-                   yymmdd("date").alias("loan_date"), txt("amount").cast("double").alias("amount"),
+                   txt("amount").cast("double").alias("amount"), txt("status").alias("status"),
                    txt("duration").cast("int").alias("duration_months"),
-                   txt("payments").cast("double").alias("monthly_payment"), txt("status").alias("status_code"))
-        .withColumn("status", translate("status_code", LOAN_STATUS, "Unknown"))
-        .withColumn("loan_state", F.when(F.col("status_code").isin("A", "B"), "Finished").otherwise("Running"))
-        .withColumn("is_default", F.col("status_code").isin("B", "D")))
+                   txt("payments").cast("double").alias("monthly_payment"), yymmdd("date").alias("loan_date"))
+        .withColumn("status_text", translate("status", LOAN_STATUS, "Unknown"))
+        .withColumn("is_default", F.col("status").isin("B", "D")))
 loan = quality("loan", loan, "loan_id", raw.count(), {
     "loan_id not null": F.col("loan_id").isNotNull(),
     "amount > 0": F.col("amount") > 0,
-    "valid status A-D": F.col("status_code").isin("A", "B", "C", "D"),
+    "valid status A-D": F.col("status").isin("A", "B", "C", "D"),
     "valid loan_date": F.col("loan_date").isNotNull()},
     parents={"account_id": account})
 write_silver("loan", loan)
