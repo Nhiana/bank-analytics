@@ -1,6 +1,6 @@
 # Own Athena workgroup (the shared 'primary' workgroup is used by everyone in the account)
 resource "aws_athena_workgroup" "main" {
-  name          = "${var.owner}-wg"
+  name          = "${local.prefix}-wg"
   force_destroy = true # allow terraform destroy even with saved query history
 
   configuration {

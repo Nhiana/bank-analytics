@@ -1,6 +1,6 @@
 # ======================= Glue role (created in the Console -> imported) =======================
 resource "aws_iam_role" "glue" {
-  name = "${var.owner}-bank-glue-role"
+  name = "${local.prefix}-glue-role"
 
   # Trusted entity = AWS service Glue (Glue runs inside AWS)
   assume_role_policy = jsonencode({
@@ -25,7 +25,7 @@ resource "aws_iam_role_policy_attachment" "glue_service" {
 
 # Least privilege: Glue may only read/write OUR bucket
 resource "aws_iam_role_policy" "glue_bucket" {
-  name = "${var.owner}-bank-bucket-access"
+  name = "${local.prefix}-bucket-access"
   role = aws_iam_role.glue.id
   policy = jsonencode({
     Version = "2012-10-17"
@@ -52,7 +52,7 @@ data "aws_iam_openid_connect_provider" "github" {
 }
 
 resource "aws_iam_role" "github_deploy" {
-  name = "${var.owner}-github-glue-deploy"
+  name = "${local.prefix}-github-deploy"
 
   # Trusted entity = web identity: only our repo + master branch may use this role
   assume_role_policy = jsonencode({
@@ -75,7 +75,7 @@ resource "aws_iam_role" "github_deploy" {
 
 # CD may only upload Glue scripts into glue-scripts/ of our bucket
 resource "aws_iam_role_policy" "github_deploy" {
-  name = "${var.owner}-deploy-glue-scripts"
+  name = "${local.prefix}-deploy-glue-scripts"
   role = aws_iam_role.github_deploy.id
   policy = jsonencode({
     Version = "2012-10-17"

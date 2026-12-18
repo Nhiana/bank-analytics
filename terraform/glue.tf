@@ -5,7 +5,7 @@ locals {
 # ============== Silver job (created in the Console -> imported) ==============
 # Terraform manages the JOB (settings). The SCRIPT itself is deployed by CI/CD (GitHub Actions).
 resource "aws_glue_job" "silver" {
-  name              = "${var.owner}-silver-clean"
+  name              = "${local.prefix}-silver-clean"
   role_arn          = aws_iam_role.glue.arn
   glue_version      = "5.0"
   worker_type       = "G.1X"
@@ -44,7 +44,7 @@ resource "aws_glue_catalog_database" "silver" {
 }
 
 resource "aws_glue_crawler" "silver" {
-  name          = "${var.owner}-silver-crawler"
+  name          = "${local.prefix}-silver-crawler"
   role          = aws_iam_role.glue.arn
   database_name = aws_glue_catalog_database.silver.name
 
@@ -67,7 +67,7 @@ resource "aws_glue_crawler" "silver" {
 # ============== NEW: Gold job (star schema) ==============
 # Same settings as the silver job; the script is deployed to S3 by CI/CD.
 resource "aws_glue_job" "gold" {
-  name              = "${var.owner}-gold-build"
+  name              = "${local.prefix}-gold-build"
   description       = "Silver -> gold star schema (5 dimensions, 2 facts)"
   role_arn          = aws_iam_role.glue.arn
   glue_version      = "5.0"
@@ -104,7 +104,7 @@ resource "aws_glue_catalog_database" "gold" {
 }
 
 resource "aws_glue_crawler" "gold" {
-  name          = "${var.owner}-gold-crawler"
+  name          = "${local.prefix}-gold-crawler"
   role          = aws_iam_role.glue.arn
   database_name = aws_glue_catalog_database.gold.name
 

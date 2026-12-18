@@ -26,3 +26,8 @@ variable "github_oidc_subject" {
   type        = string
   default     = "repo:Nhiana@147710171/bank-analytics@1500786392:ref:refs/heads/master"
 }
+
+# One naming prefix for every resource: priyanka-bank-...
+locals {
+  prefix = "${var.owner}-bank"
+}
