@@ -63,3 +63,61 @@ resource "aws_glue_crawler" "silver" {
     }
   })
 }
+
+# ============== NEW: Gold job (star schema) ==============
+# Same settings as the silver job; the script is deployed to S3 by CI/CD.
+resource "aws_glue_job" "gold" {
+  name              = "${var.owner}-gold-build"
+  description       = "Silver -> gold star schema (5 dimensions, 2 facts)"
+  role_arn          = aws_iam_role.glue.arn
+  glue_version      = "5.0"
+  worker_type       = "G.1X"
+  number_of_workers = 2
+  timeout           = 20
+  max_retries       = 0
+
+  command {
+    name            = "glueetl"
+    script_location = "s3://${aws_s3_bucket.lake.bucket}/glue-scripts/gold_build.py"
+    python_version  = "3"
+  }
+
+  execution_property {
+    max_concurrent_runs = 1
+  }
+
+  default_arguments = {
+    "--BUCKET"                       = aws_s3_bucket.lake.bucket
+    "--job-language"                 = "python"
+    "--job-bookmark-option"          = "job-bookmark-disable"
+    "--enable-metrics"               = ""
+    "--enable-observability-metrics" = "true"
+    "--enable-job-insights"          = "true"
+    "--TempDir"                      = "s3://${local.glue_assets}/temporary/"
+  }
+}
+
+# ============== NEW: Data Catalog database + crawler for the gold layer ==============
+resource "aws_glue_catalog_database" "gold" {
+  name        = "${var.owner}_bank_gold"
+  description = "Gold layer (star schema) of the bank analytics project"
+}
+
+resource "aws_glue_crawler" "gold" {
+  name          = "${var.owner}-gold-crawler"
+  role          = aws_iam_role.glue.arn
+  database_name = aws_glue_catalog_database.gold.name
+
+  s3_target {
+    path       = "s3://${aws_s3_bucket.lake.bucket}/gold/"
+    exclusions = ["**_$folder$", "**/_SUCCESS"]
+  }
+
+  configuration = jsonencode({
+    Version  = 1.0
+    Grouping = { TableLevelConfiguration = 3 }
+    CrawlerOutput = {
+      Partitions = { AddOrUpdateBehavior = "InheritFromTable" }
+    }
+  })
+}
