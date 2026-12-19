@@ -13,3 +13,4 @@ output "kinesis_stream" { value = var.enable_streaming ? aws_kinesis_stream.tran
 output "alerts_topic" { value = aws_sns_topic.alerts.arn }
 output "alerts_dlq" { value = aws_sqs_queue.alerts_dlq.url }
 output "lambda_function" { value = aws_lambda_function.fraud_alerts.function_name }
+output "batch_pipeline" { value = aws_sfn_state_machine.pipeline.name }
