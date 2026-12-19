@@ -35,6 +35,14 @@ Real-time pipeline: producer -> Kinesis -> Lambda -> S3 / Redshift + SNS alerts.
 | Glue job (silver) | priyanka-silver-clean |
 | Glue database / crawler | priyanka_bank_silver / priyanka-silver-crawler |
 
+## Dashboard (Power BI Desktop on Redshift)
+- File: `dashboard/BankGuard_Dashboard.pbix`, colours in `dashboard/bankguard_theme.json`.
+- Source: Redshift Serverless `priyanka-bank-redshift`, database `bank_dw`, schema `gold` (7 tables), **Import** mode.
+- Login: read-only user `priyanka_bank_powerbi` (see `sql/redshift/04_powerbi_reader.sql`). The password is not stored in the repo or in the .pbix.
+- Model: star schema with single-direction, many-to-one relationships; 11 DAX measures (Total Loans, Defaulted Loans, Default Rate %, Loan Amount CZK, Avg Loan CZK, Transactions, Money In CZK, Money Out CZK, Customers, Accounts, Cards).
+- Pages: Executive overview, Loan risk, Customers and cards.
+- Checks: 682 loans, 11.1% default rate, 1,032,767 transactions, 5,369 customers, 892 cards (same as Athena and Redshift).
+
 ## Future improvements (for the slides)
 - Infrastructure as Code with Terraform or CloudFormation to recreate the whole platform automatically.
 - EKS instead of ECS, PostgreSQL on RDS/EC2, Redshift/EMR at larger scale.
