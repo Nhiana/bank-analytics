@@ -1,10 +1,12 @@
 -- =====================================================================
 -- Redshift: business KPIs on the star schema (also used by the QuickSight dashboard)
+-- Note: percentages are calculated as 100.0 * defaults / loans in DOUBLE PRECISION.
+--       AVG() on a 1.0/0 CASE keeps only one decimal in Redshift (0.13 -> 0.1 -> 10%).
 -- =====================================================================
 
 -- 1. Loan default rate by region
 SELECT d.region, COUNT(*) AS loans,
-       ROUND(AVG(CASE WHEN f.is_default THEN 1.0 ELSE 0 END) * 100, 1) AS default_rate_pct
+       CAST(100.0 * SUM(CASE WHEN f.is_default THEN 1 ELSE 0 END)::DOUBLE PRECISION / COUNT(*) AS DECIMAL(5,1)) AS default_rate_pct
 FROM gold.fact_loans f
 JOIN gold.dim_district d ON f.district_id = d.district_id
 GROUP BY d.region
@@ -34,7 +36,7 @@ GROUP BY dd.is_weekend;
 
 -- 5. Default rate by gender and age band
 SELECT c.gender, c.age_band, COUNT(*) AS loans,
-       ROUND(AVG(CASE WHEN f.is_default THEN 1.0 ELSE 0 END) * 100, 1) AS default_rate_pct
+       CAST(100.0 * SUM(CASE WHEN f.is_default THEN 1 ELSE 0 END)::DOUBLE PRECISION / COUNT(*) AS DECIMAL(5,1)) AS default_rate_pct
 FROM gold.fact_loans f
 JOIN gold.dim_customer c ON f.client_id = c.client_id
 GROUP BY c.gender, c.age_band
