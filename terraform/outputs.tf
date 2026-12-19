@@ -9,3 +9,7 @@ output "redshift_endpoint" { value = aws_redshiftserverless_workgroup.main.endpo
 output "redshift_workgroup" { value = aws_redshiftserverless_workgroup.main.workgroup_name }
 output "redshift_admin_secret" { value = aws_redshiftserverless_namespace.main.admin_password_secret_arn }
 output "redshift_role_arn" { value = aws_iam_role.redshift.arn }
+output "kinesis_stream" { value = var.enable_streaming ? aws_kinesis_stream.transactions[0].name : "disabled" }
+output "alerts_topic" { value = aws_sns_topic.alerts.arn }
+output "alerts_dlq" { value = aws_sqs_queue.alerts_dlq.url }
+output "lambda_function" { value = aws_lambda_function.fraud_alerts.function_name }

@@ -36,3 +36,14 @@ variable "my_ip_cidr" {
   description = "My laptop's public IP + /32 (only this IP may connect to Redshift). Set in terraform.tfvars, not in Git."
   type        = string
 }
+
+variable "enable_streaming" {
+  description = "Kinesis costs money every hour: set false to remove the stream overnight"
+  type        = bool
+  default     = true
+}
+
+variable "alert_email" {
+  description = "Email address for alerts (set in terraform.tfvars, not in Git)"
+  type        = string
+}
