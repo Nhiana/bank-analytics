@@ -5,3 +5,7 @@ output "glue_role_arn" { value = aws_iam_role.glue.arn }
 output "gold_job" { value = aws_glue_job.gold.name }
 output "gold_database" { value = aws_glue_catalog_database.gold.name }
 output "gold_crawler" { value = aws_glue_crawler.gold.name }
+output "redshift_endpoint" { value = aws_redshiftserverless_workgroup.main.endpoint[0].address }
+output "redshift_workgroup" { value = aws_redshiftserverless_workgroup.main.workgroup_name }
+output "redshift_admin_secret" { value = aws_redshiftserverless_namespace.main.admin_password_secret_arn }
+output "redshift_role_arn" { value = aws_iam_role.redshift.arn }

@@ -31,3 +31,8 @@ variable "github_oidc_subject" {
 locals {
   prefix = "${var.owner}-bank"
 }
+
+variable "my_ip_cidr" {
+  description = "My laptop's public IP + /32 (only this IP may connect to Redshift). Set in terraform.tfvars, not in Git."
+  type        = string
+}

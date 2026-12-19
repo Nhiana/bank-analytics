@@ -19,3 +19,4 @@ terraform/.terraform/
 *.tfplan
 tfplan
 crash.log
+terraform.tfvars

@@ -47,6 +47,8 @@ except ImportError:  # running locally for testing
     IN_GLUE = False
 
 spark.conf.set("spark.sql.session.timeZone", "UTC")
+# No empty "_SUCCESS" marker files in gold: Redshift COPY reads every file in a folder
+spark.sparkContext._jsc.hadoopConfiguration().set("mapreduce.fileoutputcommitter.marksuccessfuljobs", "false")
 RUN_ID = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
 AUDIT = {"run_id": RUN_ID, "job": "gold_build", "started_utc": datetime.now(timezone.utc).isoformat(),
          "tables": [], "checks": {}}
