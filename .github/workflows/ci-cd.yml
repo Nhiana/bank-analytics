@@ -28,9 +28,9 @@ jobs:
           distribution: temurin
           java-version: "17"
       - name: Install dependencies (same Spark version as Glue 5.0)
-        run: pip install pyspark==3.5.4 pytest boto3
+        run: pip install pyspark==3.5.4 pytest boto3 flask
       - name: Check Python syntax
-        run: python -m py_compile glue_jobs/*.py scripts/*.py lambda/*.py
+        run: python -m py_compile glue_jobs/*.py scripts/*.py lambda/*.py api/*.py
       - name: Run tests
         run: pytest -v
 

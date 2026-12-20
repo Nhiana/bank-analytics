@@ -121,3 +121,31 @@ resource "aws_glue_crawler" "gold" {
     }
   })
 }
+
+# ============== NEW: Data Catalog database + crawler for the real-time (stream) layer ==============
+# The alert Lambda writes JSON lines to stream/transactions/, stream/alerts/ and stream/bad_records/,
+# partitioned by ingest_date=YYYY-MM-DD. This crawler turns each folder into an Athena table.
+resource "aws_glue_catalog_database" "stream" {
+  name        = "${var.owner}_bank_stream"
+  description = "Real-time layer (Kinesis -> Lambda output) of the bank analytics project"
+}
+
+resource "aws_glue_crawler" "stream" {
+  name          = "${local.prefix}-stream-crawler"
+  role          = aws_iam_role.glue.arn
+  database_name = aws_glue_catalog_database.stream.name
+
+  s3_target {
+    path       = "s3://${aws_s3_bucket.lake.bucket}/stream/"
+    exclusions = ["**_$folder$"]
+  }
+
+  # one table per folder: alerts, transactions, bad_records; ingest_date becomes a partition
+  configuration = jsonencode({
+    Version  = 1.0
+    Grouping = { TableLevelConfiguration = 3 }
+    CrawlerOutput = {
+      Partitions = { AddOrUpdateBehavior = "InheritFromTable" }
+    }
+  })
+}

@@ -43,6 +43,17 @@ Real-time pipeline: producer -> Kinesis -> Lambda -> S3 / Redshift + SNS alerts.
 - Pages: Executive overview, Loan risk, Customers and cards.
 - Checks: 682 loans, 11.1% default rate, 1,032,767 transactions, 5,369 customers, 892 cards (same as Athena and Redshift).
 
+## KPI API (Flask) with GBP conversion
+- File: `api/app.py` (Flask). Reads the Redshift gold schema with the read-only user `priyanka_bank_powerbi`.
+- Endpoints: `/health`, `/fx`, `/kpis`, `/loans/by-region`, `/money-flow`. Add `?currency=GBP` to convert CZK to British pounds.
+- Exchange rate: latest ECB rate from the Frankfurter API (free, no key), cached 1 hour. Today's rate is applied to 1993-1998 amounts, so GBP figures are for a UK audience, not historical values.
+- Settings in `.env` (gitignored): `REDSHIFT_HOST`, `REDSHIFT_DB`, `REDSHIFT_USER`, `REDSHIFT_PASSWORD`, optional `FX_CZK_GBP` fallback rate.
+- Run: `py api/app.py` then open http://127.0.0.1:5000/kpis?currency=GBP. Container: `api/Dockerfile`.
+- Tests: `tests/test_api.py` (7 tests, database and internet faked) run in CI.
+
+## Real-time data in Athena
+- Crawler `priyanka-bank-stream-crawler` registers `stream/alerts`, `stream/transactions` and `stream/bad_records` in the Glue database `priyanka_bank_stream`.
+
 ## Future improvements (for the slides)
 - Infrastructure as Code with Terraform or CloudFormation to recreate the whole platform automatically.
 - EKS instead of ECS, PostgreSQL on RDS/EC2, Redshift/EMR at larger scale.
