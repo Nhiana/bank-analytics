@@ -1,0 +1,65 @@
+# The API container on Kubernetes (EKS): 2 copies, restarted automatically when unhealthy
+#   kubectl apply -f k8s/bank-api.yaml
+#   kubectl -n bank port-forward service/bank-api 8080:80      -> http://127.0.0.1:8080/report
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: bank
+---
+apiVersion: v1
+kind: ServiceAccount            # linked to the IAM role in terraform/v2_eks.tf (Pod Identity)
+metadata:
+  name: bank-api
+  namespace: bank
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bank-api
+  namespace: bank
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: bank-api }
+  template:
+    metadata:
+      labels: { app: bank-api }
+    spec:
+      serviceAccountName: bank-api
+      containers:
+        - name: api
+          image: 743737183475.dkr.ecr.eu-west-2.amazonaws.com/priyanka-bank-api:v2
+          ports:
+            - containerPort: 5000
+          env:
+            - { name: AWS_DEFAULT_REGION, value: eu-west-2 }
+            - { name: REDSHIFT_WORKGROUP, value: priyanka-bank-redshift }
+            - { name: REDSHIFT_DB, value: bank_dw }
+            - { name: ALERTS_TABLE, value: priyanka-bank-fraud-alerts }
+            - { name: CONTROL_TABLE, value: priyanka-bank-pipeline-control }
+          resources:
+            requests: { cpu: 100m, memory: 192Mi }
+            limits: { memory: 384Mi }
+          readinessProbe:       # traffic only when the app answers
+            httpGet: { path: /health, port: 5000 }
+            initialDelaySeconds: 5
+          livenessProbe:        # restart when the app hangs
+            httpGet: { path: /health, port: 5000 }
+            initialDelaySeconds: 20
+            timeoutSeconds: 5
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
+---
+apiVersion: v1
+kind: Service                   # internal only: no public load balancer
+metadata:
+  name: bank-api
+  namespace: bank
+spec:
+  selector: { app: bank-api }
+  ports:
+    - port: 80
+      targetPort: 5000

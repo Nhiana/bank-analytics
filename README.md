@@ -54,6 +54,12 @@ Real-time pipeline: producer -> Kinesis -> Lambda -> S3 / Redshift + SNS alerts.
 ## Real-time data in Athena
 - Crawler `priyanka-bank-stream-crawler` registers `stream/alerts`, `stream/transactions` and `stream/bad_records` in the Glue database `priyanka_bank_stream`.
 
+## Incremental load demo (watermark)
+1. `python scripts\05_new_day_arrives.py --until 981203` - 1,066 December transactions "arrive" in the source (backup kept, `--reset` restores it).
+2. `python scripts\03_ingest_to_s3.py --sources trans` - loads only rows after the watermark (981130) to `bronze/trans/ingest_date=.../trans_981201_981203.csv`; watermark moves to 981203.
+3. Run the same command again - "no new rows": the load is idempotent.
+4. Start the Step Functions pipeline `priyanka-bank-batch-pipeline` - silver, gold and Redshift now hold 1,033,833 transactions.
+
 ## Future improvements (for the slides)
 - Infrastructure as Code with Terraform or CloudFormation to recreate the whole platform automatically.
 - EKS instead of ECS, PostgreSQL on RDS/EC2, Redshift/EMR at larger scale.
@@ -63,3 +69,6 @@ Real-time pipeline: producer -> Kinesis -> Lambda -> S3 / Redshift + SNS alerts.
 - [ ] Local Glue development like the trainer: official AWS Glue Docker image + VS Code (ask trainer for image/tag and setup)
 - [ ] Bonus: small Terraform file for the S3 bucket and Kinesis stream
 - [ ] "Future improvements" slide (list above)
+
+## Version 2
+Full and incremental load with Glue job bookmarks, data quality with quarantine, KMS encryption, a star schema with surrogate keys and SCD type 2, DynamoDB (job control, real-time alerts), customer marts on EMR Serverless, a raw archive with Data Firehose, automatic start with EventBridge, a source database with DMS (full load and CDC), and the API as a container on ECS Fargate and EKS. Version 1 is unchanged.
