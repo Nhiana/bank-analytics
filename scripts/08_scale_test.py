@@ -23,7 +23,7 @@ def main():
     pages = emr.get_paginator("list_applications").paginate()
     apps = [x["id"] for p in pages for x in p["applications"] if x["name"] == APP and x["state"] != "TERMINATED"]
     if not apps:
-        raise SystemExit("EMR application not found. Set enable_bigdata = true first (Step 13).")
+        raise SystemExit("EMR application not found. Set enable_emr = true in terraform.tfvars first.")
     role = boto3.client("iam").get_role(RoleName=ROLE)["Role"]["Arn"]
 
     def run(name, script, *args):

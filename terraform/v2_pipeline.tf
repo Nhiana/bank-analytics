@@ -4,8 +4,8 @@
 locals {
   v2_gold_tables = ["dim_date", "dim_district", "dim_customer", "dim_account", "dim_transaction_type",
   "fact_loans", "fact_cards_issued", "fact_transactions"]
-  # With enable_bigdata: one more step (EMR) and two more tables, see v2_bigdata.tf
-  v2_load_tables = concat(local.v2_gold_tables, var.enable_bigdata ? ["mart_customer_monthly", "mart_customer_segment"] : [])
+  # With enable_emr: one more step (EMR) and two more tables, see v2_bigdata.tf
+  v2_load_tables = concat(local.v2_gold_tables, var.enable_emr ? ["mart_customer_monthly", "mart_customer_segment"] : [])
   v2_reload_sql = flatten([for t in local.v2_load_tables : [
     "DELETE FROM gold_v2.${t};",
     "COPY gold_v2.${t} FROM 's3://${aws_s3_bucket.v2.bucket}/gold/${t}/' IAM_ROLE default FORMAT AS PARQUET;"
@@ -104,7 +104,7 @@ resource "aws_sfn_state_machine" "v2" {
         Parameters = { JobName = aws_glue_job.v2["gold"].name, Arguments = { "--LOAD_TYPE.$" = "$.load_type" } }
         ResultPath = "$.gold"
         Catch      = local.v2_on_error
-        Next       = var.enable_bigdata ? "EMR - customer 360 marts" : "Redshift - load gold_v2"
+        Next       = var.enable_emr ? "EMR - customer 360 marts" : "Redshift - load gold_v2"
       }
       "Redshift - load gold_v2" = {
         Type     = "Task"

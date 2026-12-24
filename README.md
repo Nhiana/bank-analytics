@@ -71,4 +71,4 @@ Real-time pipeline: producer -> Kinesis -> Lambda -> S3 / Redshift + SNS alerts.
 - [ ] "Future improvements" slide (list above)
 
 ## Version 2
-Full and incremental load with Glue job bookmarks, data quality with quarantine, KMS encryption, a star schema with surrogate keys and SCD type 2, DynamoDB (job control, real-time alerts), customer marts on EMR Serverless, a raw archive with Data Firehose, automatic start with EventBridge, a source database with DMS (full load and CDC), and the API as a container on ECS Fargate and EKS. Version 1 is unchanged.
+Full and incremental load with Glue job bookmarks, data quality with quarantine, KMS encryption, a star schema with surrogate keys and SCD type 2, DynamoDB (job control, real-time alerts), a raw archive with Data Firehose, automatic start with EventBridge, a source database with DMS (full load and CDC), and the API as a container on ECS Fargate and EKS. Version 1 is unchanged.

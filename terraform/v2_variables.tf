@@ -12,6 +12,12 @@ variable "enable_eks" {
   default     = false
 }
 
+variable "enable_emr" {
+  description = "Optional: EMR Serverless job for the customer marts (run sql/redshift/v2/04_customer_marts.sql first)"
+  type        = bool
+  default     = false
+}
+
 variable "enable_dms" {
   description = "Source database (RDS) + DMS with CDC. Needs enable_bigdata = true. Costs money every hour: switch off after the demo"
   type        = bool
@@ -24,7 +30,7 @@ variable "enable_dms" {
 }
 
 variable "enable_bigdata" {
-  description = "Extras: EMR Serverless, Data Firehose, EventBridge automatic start, CloudWatch dashboard. Switch on after the basic pipeline works"
+  description = "Extras: Data Firehose, EventBridge automatic start, CloudWatch dashboard. Switch on after the basic pipeline works"
   type        = bool
   default     = false
 }

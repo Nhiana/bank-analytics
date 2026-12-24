@@ -1,4 +1,4 @@
-# ======================= v2 extras (enable_bigdata = true) =======================
+# ======================= v2 extras (enable_bigdata = true; EMR has its own switch: enable_emr = true) =======================
 # 1. EMR Serverless : heavy Spark analytics on gold -> customer marts
 # 2. Data Firehose  : every raw event of the stream -> S3 as Parquet, queryable in Athena
 # 3. EventBridge    : a complete batch in bronze starts the pipeline automatically
@@ -6,13 +6,14 @@
 
 locals {
   big_count      = var.enable_bigdata ? 1 : 0
+  emr_count      = var.enable_emr ? 1 : 0
   firehose_count = var.enable_bigdata && var.enable_streaming ? 1 : 0 # needs the Kinesis stream
   account_id     = data.aws_caller_identity.current.account_id
 }
 
 # ---------------- 1. EMR Serverless ----------------
 resource "aws_s3_object" "emr_script" {
-  count       = local.big_count
+  count       = local.emr_count
   bucket      = aws_s3_bucket.v2.id
   key         = "scripts/customer_360.py"
   source      = "${path.module}/../emr_jobs/customer_360.py"
@@ -21,7 +22,7 @@ resource "aws_s3_object" "emr_script" {
 }
 
 resource "aws_s3_object" "scale_test_script" {
-  count       = local.big_count
+  count       = local.emr_count
   bucket      = aws_s3_bucket.v2.id
   key         = "scripts/scale_test.py"
   source      = "${path.module}/../emr_jobs/scale_test.py"
@@ -30,7 +31,7 @@ resource "aws_s3_object" "scale_test_script" {
 }
 
 resource "aws_emrserverless_application" "main" {
-  count         = local.big_count
+  count         = local.emr_count
   name          = "${local.prefix}-emr"
   release_label = "emr-7.12.0" # Spark 3.5, like Glue 5.0
   type          = "spark"
@@ -51,7 +52,7 @@ resource "aws_emrserverless_application" "main" {
 }
 
 resource "aws_iam_role" "emr_job" {
-  count = local.big_count
+  count = local.emr_count
   name  = "${local.prefix}-v2-emr-job-role"
   assume_role_policy = jsonencode({
     Version   = "2012-10-17"
@@ -60,7 +61,7 @@ resource "aws_iam_role" "emr_job" {
 }
 
 resource "aws_iam_role_policy" "emr_job" {
-  count = local.big_count
+  count = local.emr_count
   name  = "${local.prefix}-v2-emr-job-access"
   role  = aws_iam_role.emr_job[0].id
   policy = jsonencode({
@@ -96,11 +97,11 @@ locals {
       Catch      = local.v2_on_error
       Next       = "Redshift - load gold_v2"
     }
-  } : name => state if var.enable_bigdata }
+  } : name => state if var.enable_emr }
 }
 
 resource "aws_iam_role_policy" "pipeline_emr" {
-  count = local.big_count
+  count = local.emr_count
   name  = "${local.prefix}-v2-stepfunctions-emr"
   role  = aws_iam_role.pipeline_v2.id
   policy = jsonencode({
