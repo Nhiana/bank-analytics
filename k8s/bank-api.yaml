@@ -1,5 +1,7 @@
 # The API container on Kubernetes (EKS): 2 copies, restarted automatically when unhealthy
-#   kubectl apply -f k8s/bank-api.yaml
+# ACCOUNT_ID is filled in while deploying, so the account number is not in the repository (PowerShell):
+#   $ACCOUNT = aws sts get-caller-identity --query Account --output text
+#   (Get-Content k8s/bank-api.yaml) -replace "ACCOUNT_ID", $ACCOUNT | kubectl apply -f -
 #   kubectl -n bank port-forward service/bank-api 8080:80      -> http://127.0.0.1:8080/report
 apiVersion: v1
 kind: Namespace
@@ -28,7 +30,7 @@ spec:
       serviceAccountName: bank-api
       containers:
         - name: api
-          image: 743737183475.dkr.ecr.eu-west-2.amazonaws.com/priyanka-bank-api:v2
+          image: ACCOUNT_ID.dkr.ecr.eu-west-2.amazonaws.com/priyanka-bank-api:v2
           ports:
             - containerPort: 5000
           env:

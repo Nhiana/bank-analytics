@@ -47,9 +47,11 @@ resource "aws_iam_role_policy" "pipeline_v2" {
     Statement = [
       {
         Effect   = "Allow"
-        Action   = ["glue:StartJobRun", "glue:GetJobRun", "glue:GetJobRuns", "glue:BatchStopJobRun", "glue:ResetJobBookmark"]
+        Action   = ["glue:StartJobRun", "glue:GetJobRun", "glue:GetJobRuns", "glue:BatchStopJobRun"]
         Resource = [for job in aws_glue_job.v2 : job.arn]
       },
+      # AWS cannot limit this one action to a single job, so it needs "*". The pipeline only ever calls it for our silver job.
+      { Effect = "Allow", Action = ["glue:ResetJobBookmark"], Resource = "*" },
       { Effect = "Allow", Action = ["redshift-data:BatchExecuteStatement"], Resource = aws_redshiftserverless_workgroup.main.arn },
       { Effect = "Allow", Action = ["redshift-data:DescribeStatement"], Resource = "*" },
       { Effect = "Allow", Action = ["secretsmanager:GetSecretValue"], Resource = aws_redshiftserverless_namespace.main.admin_password_secret_arn },

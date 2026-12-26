@@ -2,7 +2,7 @@
 # New files only (v2_*.tf). Nothing from v1 is changed: v2 has its own bucket, role, jobs and pipeline.
 
 locals {
-  v2_bucket = "${local.prefix}-lakehouse-${data.aws_caller_identity.current.account_id}"
+  v2_bucket = "${local.prefix}-lakehouse"
 }
 
 # ---------------- KMS: our own encryption key, new key material every year ----------------
