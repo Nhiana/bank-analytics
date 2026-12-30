@@ -32,7 +32,7 @@ jobs:
       - name: Check Python syntax
         run: python -m py_compile glue_jobs/*.py scripts/*.py lambda/*.py api/*.py
       - name: Run tests
-        run: pytest -v
+        run: pytest -v tests
 
   terraform:
     name: CI - check Terraform
