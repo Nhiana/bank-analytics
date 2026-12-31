@@ -34,3 +34,9 @@ variable "enable_bigdata" {
   type        = bool
   default     = false
 }
+
+variable "enable_quicksight" {
+  description = "Lets the shared QuickSight role read the gold layer of my bucket (dashboard/quicksight_deploy.py)"
+  type        = bool
+  default     = false
+}

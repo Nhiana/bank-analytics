@@ -91,14 +91,14 @@ resource "aws_s3_bucket_policy" "v2" {
   depends_on = [aws_s3_bucket_public_access_block.v2]
   policy = jsonencode({
     Version = "2012-10-17"
-    Statement = [{
+    Statement = concat([{
       Sid       = "HttpsOnly"
       Effect    = "Deny"
       Principal = "*"
       Action    = "s3:*"
       Resource  = [aws_s3_bucket.v2.arn, "${aws_s3_bucket.v2.arn}/*"]
       Condition = { Bool = { "aws:SecureTransport" = "false" } }
-    }]
+    }], local.quicksight_bucket_statements)
   })
 }
 
